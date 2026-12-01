@@ -82,7 +82,7 @@ export default async function EstadoPublicoPage({
           </div>
 
           <SeccionEstado titulo={t.servicios}>
-            <ServiciosEstado servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} />
+            <ServiciosEstado servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} rutaArchivo={`/estado/${token}/propuesta/:id`} />
           </SeccionEstado>
 
           <HistorialPagos servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} />

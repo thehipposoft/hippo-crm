@@ -12,6 +12,8 @@ interface ServiciosEstadoProps {
   idioma: Idioma
   // Ruta del recibo con ":id" en lugar del ID del pago (las funciones no pasan del server al cliente)
   rutaRecibo: string
+  // Ruta del PDF de la propuesta subida a mano, con ":id" en lugar del ID del archivo
+  rutaArchivo?: string
 }
 
 const FILTROS: FiltroServicios[] = ['TODOS', 'CON_SALDO', 'AL_DIA']
@@ -101,9 +103,14 @@ const Dato = ({ etiqueta, children, destacado }: { etiqueta: string; children: R
 )
 
 // Colapsable con la propuesta del servicio: envío, aprobación y quién aprobó
-const SeccionAprobacion = ({ aprobacion: a, idioma }: { aprobacion: AprobacionServicio; idioma: Idioma }) => {
+const CLASE_LINK = 'break-words text-xs font-medium text-dark-text underline decoration-brand-blue decoration-2 underline-offset-2'
+
+const SeccionAprobacion = ({ aprobacion: a, idioma, rutaArchivo }: { aprobacion: AprobacionServicio; idioma: Idioma; rutaArchivo?: string }) => {
   const t = TEXTOS_SERVICIOS[idioma]
-  const filas: [string, string][] = [
+  // Solo el PDF subido, sin fechas cargadas: no se puede decir si está aprobada
+  const sinRegistro = !a.enviada && !a.aprobada && !a.aprobadaPor && !a.medio && !a.enLink
+  const archivos = rutaArchivo ? a.archivos : []
+  const filas: [string, string][] = sinRegistro ? [] : [
     ...(a.enviada ? [[t.propuestaEnviada, fechaDoc(a.enviada, idioma)] as [string, string]] : []),
     [t.aprobada, a.aprobada ? fechaDoc(a.aprobada, idioma) : t.pendienteAprobacion],
     ...(a.aprobadaPor ? [[t.aprobadaPor, a.aprobadaPor] as [string, string]] : []),
@@ -114,13 +121,15 @@ const SeccionAprobacion = ({ aprobacion: a, idioma }: { aprobacion: AprobacionSe
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {t.propuestaYAprobacion}
         <span className="flex items-center gap-2">
-          <span
-            className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              a.aprobada ? 'bg-brand-forest/10 text-brand-forest' : 'bg-slate-100 text-dark-text/60'
-            }`}
-          >
-            {a.aprobada ? t.aprobada : t.pendienteAprobacion}
-          </span>
+          {!sinRegistro && (
+            <span
+              className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                a.aprobada ? 'bg-brand-forest/10 text-brand-forest' : 'bg-slate-100 text-dark-text/60'
+              }`}
+            >
+              {a.aprobada ? t.aprobada : t.pendienteAprobacion}
+            </span>
+          )}
           <svg className="h-4 w-4 text-dark-text/40 transition-transform group-open/aprobacion:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -134,23 +143,30 @@ const SeccionAprobacion = ({ aprobacion: a, idioma }: { aprobacion: AprobacionSe
           </div>
         ))}
       </dl>
-      {a.propuesta?.token && (
-        <div className="border-t border-slate-100 px-3 py-2.5">
-          <a
-            href={`/propuesta/${a.propuesta.token}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-medium text-dark-text underline decoration-brand-blue decoration-2 underline-offset-2"
-          >
-            {t.verPropuesta} {a.propuesta.numero} · {a.propuesta.titulo}
-          </a>
-        </div>
+      {(a.propuesta?.token || archivos.length > 0) && (
+        <ul className="space-y-1.5 border-t border-slate-100 px-3 py-2.5">
+          {a.propuesta?.token && (
+            <li>
+              <a href={`/propuesta/${a.propuesta.token}`} target="_blank" rel="noopener noreferrer" className={CLASE_LINK}>
+                {t.verPropuesta} {a.propuesta.numero} · {a.propuesta.titulo}
+              </a>
+            </li>
+          )}
+          {/* PDF subido a mano: la ruta pide a WordPress un permiso de descarga y redirige al archivo */}
+          {archivos.map((archivo) => (
+            <li key={archivo.id}>
+              <a href={(rutaArchivo ?? '').replace(':id', String(archivo.id))} target="_blank" rel="noopener noreferrer" className={CLASE_LINK}>
+                {t.verPropuestaPdf} · {archivo.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </details>
   )
 }
 
-const TarjetaServicio = ({ servicio: s, idioma, rutaRecibo }: { servicio: Servicio; idioma: Idioma; rutaRecibo: string }) => {
+const TarjetaServicio = ({ servicio: s, idioma, rutaRecibo, rutaArchivo }: { servicio: Servicio; idioma: Idioma; rutaRecibo: string; rutaArchivo?: string }) => {
   const t = TEXTOS_SERVICIOS[idioma]
   const td = TEXTOS[idioma]
   const conDeuda = s.saldo.tipo === 'PENDIENTE'
@@ -208,7 +224,7 @@ const TarjetaServicio = ({ servicio: s, idioma, rutaRecibo }: { servicio: Servic
           </p>
         )}
 
-        {s.aprobacion && <SeccionAprobacion aprobacion={s.aprobacion} idioma={idioma} />}
+        {s.aprobacion && <SeccionAprobacion aprobacion={s.aprobacion} idioma={idioma} rutaArchivo={rutaArchivo} />}
 
         {s.meses && s.meses.length > 0 && (
           <details className="group/meses rounded-xl border border-slate-100">
@@ -261,7 +277,7 @@ const TarjetaServicio = ({ servicio: s, idioma, rutaRecibo }: { servicio: Servic
 }
 
 // Un colapsable por servicio: los que tienen deuda arrancan abiertos
-export const ServiciosEstado = ({ servicios, idioma, rutaRecibo }: ServiciosEstadoProps) => {
+export const ServiciosEstado = ({ servicios, idioma, rutaRecibo, rutaArchivo }: ServiciosEstadoProps) => {
   const t = TEXTOS_SERVICIOS[idioma]
   const [filtro, setFiltro] = useState<FiltroServicios>('TODOS')
   const visibles = filtrarServicios(servicios, filtro)
@@ -293,7 +309,7 @@ export const ServiciosEstado = ({ servicios, idioma, rutaRecibo }: ServiciosEsta
       )}
       <div className="space-y-3">
         {visibles.map((s) => (
-          <TarjetaServicio key={s.id} servicio={s} idioma={idioma} rutaRecibo={rutaRecibo} />
+          <TarjetaServicio key={s.id} servicio={s} idioma={idioma} rutaRecibo={rutaRecibo} rutaArchivo={rutaArchivo} />
         ))}
         {visibles.length === 0 && <p className="text-sm text-dark-text/50">{t.sinServiciosFiltro}</p>}
       </div>

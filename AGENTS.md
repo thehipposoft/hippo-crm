@@ -170,7 +170,9 @@ En local se trabaja contra los datos reales de producción: cuidado al crear, ed
 - Estado de cuenta en pantalla (link `/estado/[token]` y portal): vista por servicio (`lib/documentos/servicios.ts`
   → `ServiciosEstado`, colapsables con filtros; los que deben arrancan abiertos) + `ResumenEstado` y
   `HistorialPagos` (`components/documentos/VistaEstado.tsx`). "Propuesta y aprobación" de cada servicio:
-  `aprobacionDe` (mismo criterio que la ficha del proyecto, `lib/propuestaProyecto.ts`); nunca las notas. El PDF sigue siendo `EstadoDeCuentaDoc`:
+  `aprobacionDe` (mismo criterio que la ficha del proyecto, `lib/propuestaProyecto.ts`); nunca las notas.
+  Links: "Ver propuesta" (propuesta del CRM) y "Ver propuesta (PDF)" (subida a mano, ruta `rutaArchivo` →
+  `lib/documentos/descargaPropuesta.ts`); sin fechas cargadas no se muestra "Pendiente de aprobación". El PDF sigue siendo `EstadoDeCuentaDoc`:
   en `/estado/[token]` está oculto en pantalla y es lo único que sale al imprimir
 - `/estado/[token]` es público (excepción en `proxy.ts`): nunca mostrar notas de pagos,
   acciones pendientes ni datos que no sean del cliente del token. WordPress ya los quita.

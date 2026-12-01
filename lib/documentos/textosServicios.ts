@@ -38,6 +38,7 @@ export const TEXTOS_SERVICIOS = {
     pendienteAprobacion: 'Pendiente de aprobación',
     enLink: 'Aceptada en el link de la propuesta',
     verPropuesta: 'Ver propuesta',
+    verPropuestaPdf: 'Ver propuesta (PDF)',
     medios: { EMAIL: 'Email', WHATSAPP: 'WhatsApp', REUNION: 'Reunión', LLAMADA: 'Llamada', PAPEL: 'Firma en papel', OTRO: 'Otro' },
   },
   en: {
@@ -75,6 +76,7 @@ export const TEXTOS_SERVICIOS = {
     pendienteAprobacion: 'Awaiting approval',
     enLink: 'Accepted through the proposal link',
     verPropuesta: 'View proposal',
+    verPropuestaPdf: 'View proposal (PDF)',
     medios: { EMAIL: 'Email', WHATSAPP: 'WhatsApp', REUNION: 'Meeting', LLAMADA: 'Phone call', PAPEL: 'Signed on paper', OTRO: 'Other' },
   },
 } as const satisfies Record<Idioma, unknown>

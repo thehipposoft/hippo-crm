@@ -25,6 +25,8 @@ export type AprobacionServicio = {
   enLink: boolean
   // Propuesta del CRM (para el link "Ver propuesta")
   propuesta: { numero: string; titulo: string; token: string | null } | null
+  // Propuesta subida a mano (PDF) en el proyecto: el link pide permiso de descarga a WordPress
+  archivos: { id: number; nombre: string }[]
 }
 
 export type Servicio = {
@@ -64,15 +66,17 @@ const ORDEN_SALDO: Record<Saldo['tipo'], number> = { PENDIENTE: 0, A_FAVOR: 1, A
 // Con deuda primero (la más grande arriba), después a favor y al día; los finalizados al final
 // Mismo criterio que la ficha del proyecto: manda el registro manual; si no, las propuestas del CRM
 export const aprobacionDe = (
-  proyecto: Pick<ProyectoRow, 'id' | 'propuestaEnviada' | 'propuestaAprobada' | 'propuestaAprobadaPor' | 'propuestaMedio'>,
+  proyecto: Pick<ProyectoRow, 'id' | 'propuestaEnviada' | 'propuestaAprobada' | 'propuestaAprobadaPor' | 'propuestaMedio' | 'archivos'>,
   propuestas: PropuestaProyectoPublica[]
 ): AprobacionServicio | null => {
+  // El plugin solo manda los de tipo PROPUESTA al cliente; igual se filtra por si acaso
+  const archivos = (proyecto.archivos ?? []).filter((a) => a.tipo === 'PROPUESTA').map(({ id, nombre }) => ({ id, nombre }))
   const { enviada, aprobada } = resumenPropuestaProyecto(proyecto, propuestas)
   const aprobadaEnCrm = aprobada?.origen.tipo === 'CRM' ? aprobada.origen.propuesta : null
   const delCrm = aprobadaEnCrm ?? (enviada?.origen.tipo === 'CRM' ? enviada.origen.propuesta : null)
   const aprobadaPor = aprobadaEnCrm ? aprobadaEnCrm.respuestaNombre : (proyecto.propuestaAprobadaPor ?? null)
   const medio = aprobadaEnCrm ? null : (proyecto.propuestaMedio ?? null)
-  if (!enviada && !aprobada && !aprobadaPor && !medio) return null
+  if (!enviada && !aprobada && !aprobadaPor && !medio && archivos.length === 0) return null
 
   return {
     enviada: enviada?.fecha ?? null,
@@ -81,6 +85,7 @@ export const aprobacionDe = (
     medio,
     enLink: aprobadaEnCrm?.respuestaNombre != null,
     propuesta: delCrm ? { numero: numeroPropuesta(delCrm), titulo: delCrm.titulo, token: delCrm.token } : null,
+    archivos,
   }
 }
 

@@ -111,7 +111,7 @@ export default async function PortalCuentaPage() {
         )}
 
         <Seccion titulo={TEXTOS_SERVICIOS[idioma].servicios}>
-          <ServiciosEstado servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} />
+          <ServiciosEstado servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} rutaArchivo="/portal/cuenta/propuesta/:id" />
         </Seccion>
 
         <HistorialPagos servicios={servicios} idioma={idioma} rutaRecibo={rutaRecibo} />

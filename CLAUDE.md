@@ -86,8 +86,13 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
   `GET /publico/estado-de-cuenta/:token` (sin login, sin notas ni acciones internas). Incluye el
   registro de la propuesta de cada proyecto (sin `propuestaNotas`) y `propuestasProyectos`: las propuestas
   del CRM vinculadas a un proyecto, sin borradores (id, tipo, titulo, estado, proyectoId, fecha,
-  enviadaEl, respondidaEl, respuestaNombre, token). El portal recibe lo mismo.
+  enviadaEl, respondidaEl, respuestaNombre, token). En `archivos` de cada proyecto van solo los de tipo
+  PROPUESTA (contratos y otros quedan internos). El portal recibe lo mismo.
   El cliente trae `tokenPublico` cuando tiene link activo.
+- PDF de la propuesta subida a mano, para el cliente: `POST /publico/estado-de-cuenta/:token/archivos/:id/ticket`
+  y `POST /portal/archivos/:id/ticket` (sesión del portal) → `{ url }` de descarga temporal. Solo archivos
+  PROPUESTA de un proyecto de ese cliente (si no, 404). En Next: `/estado/[token]/propuesta/[archivoId]` y
+  `/portal/cuenta/propuesta/[archivoId]` piden el ticket y redirigen (plugin 1.6.0+).
 - Propuesta pública: `GET /publico/propuesta/:token` (404 si es BORRADOR; `?vista=0` no la marca
   como vista) y `POST /publico/propuesta/:token/respuesta` `{ accion: ACEPTAR | RECHAZAR, nombre, comentario }`
   (409 si ya fue respondida, 410 si venció). WordPress avisa por email (`HIPPO_CRM_EMAIL_AVISOS` en

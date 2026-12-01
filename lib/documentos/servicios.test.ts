@@ -88,13 +88,13 @@ describe('aprobacionDe', () => {
 
   it('propuesta hecha fuera del CRM: fechas, quién y medio del registro manual', () => {
     const r = aprobacionDe({ ...base, propuestaEnviada: '2026-10-20', propuestaAprobada: '2026-10-28', propuestaAprobadaPor: 'Martín Sima', propuestaMedio: 'WHATSAPP' }, [])
-    expect(r).toEqual({ enviada: '2026-10-20', aprobada: '2026-10-28', aprobadaPor: 'Martín Sima', medio: 'WHATSAPP', enLink: false, propuesta: null })
+    expect(r).toEqual({ enviada: '2026-10-20', aprobada: '2026-10-28', aprobadaPor: 'Martín Sima', medio: 'WHATSAPP', enLink: false, propuesta: null, archivos: [] })
   })
 
   it('aceptada en el link: firma y propuesta del CRM, sin medio manual', () => {
     const p = propuesta({ id: 104, tipo: 'PROPUESTA', titulo: 'Sitio', proyectoId: 5, estado: 'ACEPTADA', token: 't', respuestaNombre: 'Ana López', enviadaEl: '2026-10-20T15:00:00Z', respondidaEl: '2026-10-28T15:00:00Z' })
     const r = aprobacionDe({ ...base, propuestaMedio: 'EMAIL' }, [p])
-    expect(r).toEqual({ enviada: '2026-10-20', aprobada: '2026-10-28', aprobadaPor: 'Ana López', medio: null, enLink: true, propuesta: { numero: 'P-000104', titulo: 'Sitio', token: 't' } })
+    expect(r).toEqual({ enviada: '2026-10-20', aprobada: '2026-10-28', aprobadaPor: 'Ana López', medio: null, enLink: true, propuesta: { numero: 'P-000104', titulo: 'Sitio', token: 't' }, archivos: [] })
   })
 
   it('marcada aceptada a mano en el CRM: sin firma', () => {
@@ -105,6 +105,12 @@ describe('aprobacionDe', () => {
   it('enviada y todavía sin respuesta: solo la fecha de envío y el link', () => {
     const p = propuesta({ id: 7, proyectoId: 5, estado: 'ENVIADA', token: 'x', enviadaEl: '2026-11-01T15:00:00Z' })
     expect(aprobacionDe(base, [p])).toMatchObject({ enviada: '2026-11-01', aprobada: null, propuesta: { token: 'x' } })
+  })
+
+  it('propuesta subida a mano: solo los PDF de tipo propuesta (nunca contratos)', () => {
+    const archivo = (id: number, tipo: 'PROPUESTA' | 'CONTRATO', nombre: string) => ({ id, nombre, tipo, mime: 'application/pdf', tamano: 1000, subidoEl: '2026-10-01' })
+    const r = aprobacionDe({ ...base, archivos: [archivo(70, 'PROPUESTA', 'Presupuesto.pdf'), archivo(71, 'CONTRATO', 'Contrato.pdf')] }, [])
+    expect(r).toMatchObject({ aprobada: null, archivos: [{ id: 70, nombre: 'Presupuesto.pdf' }] })
   })
 
   it('armarServicios la incluye por proyecto', () => {

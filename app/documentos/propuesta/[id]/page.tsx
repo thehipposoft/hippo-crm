@@ -23,6 +23,7 @@ export default async function PropuestaDocumentoPage({ params }: { params: Promi
       .filter((c): c is CuentaBancariaRow => c !== undefined)
       .map(({ nombre, detalle }) => ({ nombre, detalle })),
     vencida: estaVencida(propuesta),
+    mockup: propuesta.mockup !== null,
   }
 
   const borrador = propuesta.estado === 'BORRADOR' && (
@@ -46,6 +47,7 @@ export default async function PropuestaDocumentoPage({ params }: { params: Promi
       <div className="-mt-6 print:hidden">
         <PropuestaInteractiva
           propuesta={publica}
+          mockupHref={propuesta.mockup ? `/documentos/propuesta/${id}/mockup` : null}
           cabecera={
             <>
               {borrador}

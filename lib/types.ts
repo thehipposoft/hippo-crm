@@ -292,6 +292,17 @@ export type PropuestaRow = ContenidoPropuesta & {
   respondidaEl: string | null
   respuestaNombre: string | null
   respuestaComentario: string | null
+  // Página HTML de referencia que el cliente abre desde la propuesta (una por propuesta)
+  mockup: MockupRow | null
+}
+
+export type MockupRow = {
+  id: number
+  nombre: string
+  // Bytes
+  tamano: number
+  // Fecha y hora UTC (ISO 8601)
+  subidoEl: string | null
 }
 
 export type CuentaBancariaRow = {
@@ -325,6 +336,8 @@ export type PropuestaPublica = Pick<
   cliente: { nombre: string | null; contacto: string | null; pais: string | null }
   cuentas: { nombre: string; detalle: string }[]
   vencida: boolean
+  // Si tiene mockup de referencia (el HTML se pide aparte)
+  mockup: boolean
 }
 
 // ==== Portal de clientes ====

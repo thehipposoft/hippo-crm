@@ -46,6 +46,7 @@ export default async function PropuestaPublicaPage({ params }: Props) {
           propuesta={propuesta}
           respuesta={respuesta}
           respuestaModal={<RespuestaPropuesta token={token} propuesta={propuesta} enModal />}
+          mockupHref={propuesta.mockup ? `/propuesta/${token}/mockup` : null}
         />
       </div>
       <div className="hidden print:block">

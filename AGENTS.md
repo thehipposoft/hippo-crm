@@ -206,6 +206,12 @@ En local se trabaja contra los datos reales de producción: cuidado al crear, ed
   que devuelve WordPress (`PropuestaPublica`); un BORRADOR da 404. Con cookie del CRM se pide con
   `?vista=0` para no marcarla como vista
 - Al imprimir, la portada de la propuesta ocupa la primera página y la inversión arranca en página nueva
+- **Mockup de referencia** (solo PROPUESTA, plugin 1.8.0+): un .html por propuesta (máx. 5 MB; subir otro lo
+  reemplaza), se carga en la ficha (`MockupPropuesta`, misma subida directa con ticket que los archivos de
+  proyectos). El cliente lo abre con "Ver mockup de referencia" al lado de "Empezar a leer" → visor
+  `/propuesta/[token]/mockup` (vista previa: `/documentos/propuesta/[id]/mockup`) con barra fija que aclara que
+  es una referencia y modo escritorio / celular (`VisorMockup`). El HTML lo sirve `…/mockup/contenido` con CSP
+  `sandbox` sin `allow-same-origin` (`lib/documentos/mockup.ts`): nunca servirlo sin esa cabecera
 
 ## Conector de Claude
 - Claude (proyectos, chats, Claude Code) se conecta como conector personalizado a `CRM_URL/api/mcp` para

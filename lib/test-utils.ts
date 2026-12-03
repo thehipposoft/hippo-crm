@@ -122,5 +122,6 @@ export const propuesta = (datos: Partial<PropuestaRow> = {}): PropuestaRow => ({
   respondidaEl: null,
   respuestaNombre: null,
   respuestaComentario: null,
+  mockup: null,
   ...datos,
 })

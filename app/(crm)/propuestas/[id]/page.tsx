@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { AccionesPropuesta } from '@/components/propuestas/AccionesPropuesta'
 import { EstadoPropuestaBadge } from '@/components/propuestas/EstadoPropuestaBadge'
+import { MockupPropuesta } from '@/components/propuestas/MockupPropuesta'
 import { fechaEnZona, hoy } from '@/lib/fechas'
 import { formatFecha, formatMonto } from '@/lib/format'
 import { estadoVisible, numeroPropuesta, subtotalItem, totalesPropuesta } from '@/lib/propuestas'
@@ -120,6 +121,9 @@ export default async function PropuestaPage({ params }: { params: Promise<{ id: 
               <span className="text-lg font-semibold tabular-nums text-dark-text">{formatMonto(totales.total, propuesta.moneda)}</span>
             </div>
           </section>
+
+          {/* El botón para verlo está en la vista interactiva (solo propuestas) */}
+          {esPropuesta && <MockupPropuesta propuestaId={propuesta.id} mockup={propuesta.mockup} />}
         </div>
 
         <aside className="space-y-6">

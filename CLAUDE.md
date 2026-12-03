@@ -82,7 +82,7 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
 | Unidad   | `POST /unidades`, `GET/PUT/DELETE /unidades/:id` (vienen embebidas en el proyecto como `unidades`) | proyectoId, nombre, fechaAlta, fechaBaja, notas |
 | Tarea    | `GET/POST /tareas`, `GET/PUT/DELETE /tareas/:id`, `GET /usuarios` (equipo: usuarios que entraron al CRM) | titulo, descripcion, estado (PENDIENTE \| EN_CURSO \| BLOQUEADA \| HECHA), prioridad (ALTA \| MEDIA \| BAJA), responsableId, fechaLimite, proyectoId, fechaHecha |
 | Costo    | `GET/POST /costos`, `GET/PUT/DELETE /costos/:id` (DELETE manda a la papelera también sus pagos) | nombreCosto, categoria (SUELDO \| SUSCRIPCION \| HOSTING \| SERVICIO \| IMPUESTO \| OTRO), monto, moneda, frecuencia, metodoPago, fechaRenovacion, fechaInicio, fechaBaja, pagos |
-| Propuesta / cotización | `GET/POST /propuestas`, `GET/PUT/DELETE /propuestas/:id` | tipo (PROPUESTA \| COTIZACION), titulo, resumen, clienteId, proyectoId, estado (BORRADOR \| ENVIADA \| ACEPTADA \| RECHAZADA), idioma (es \| en), moneda, fecha, fechaVencimiento, descuento, secciones [{titulo, contenido}], items [{descripcion, detalle, plazo, cantidad, precio}], cuentas (IDs), notas, token, enviadaEl, vistaEl, respondidaEl, respuestaNombre, respuestaComentario |
+| Propuesta / cotización | `GET/POST /propuestas`, `GET/PUT/DELETE /propuestas/:id` | tipo (PROPUESTA \| COTIZACION), titulo, resumen, clienteId, proyectoId, estado (BORRADOR \| ENVIADA \| ACEPTADA \| RECHAZADA), idioma (es \| en), moneda, fecha, fechaVencimiento, descuento, secciones [{titulo, contenido}], items [{descripcion, detalle, plazo, cantidad, precio}], cuentas (IDs), notas, token, enviadaEl, vistaEl, respondidaEl, respuestaNombre, respuestaComentario, mockup ({id, nombre, tamano, subidoEl} \| null; en el link público, boolean) |
 | Plantilla | `GET/POST /plantillas`, `GET/PUT/DELETE /plantillas/:id` | nombre, tipo, idioma, secciones, items, notas |
 | Cuenta bancaria | `GET/POST /cuentas-bancarias`, `GET/PUT/DELETE /cuentas-bancarias/:id` | nombre, moneda (opcional), detalle (texto libre) |
 | Pago de costo | `POST /pagos-costo` (con `costo_id`), `GET/PUT/DELETE /pagos-costo/:id` (vienen embebidos en el costo como `pagos`) | costoId, fecha, periodo ('YYYY-MM' o 'YYYY'), monto, moneda, metodoPago, notas |
@@ -98,6 +98,10 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
   y `POST /portal/archivos/:id/ticket` (sesión del portal) → `{ url }` de descarga temporal. Solo archivos
   PROPUESTA de un proyecto de ese cliente (si no, 404). En Next: `/estado/[token]/propuesta/[archivoId]` y
   `/portal/cuenta/propuesta/[archivoId]` piden el ticket y redirigen (plugin 1.6.0+).
+- Mockup de una propuesta (plugin 1.8.0+): `POST /propuestas/:id/mockup/ticket` (subida a `/subir/:ticket`, solo
+  .html, 5 MB, reemplaza al anterior), `GET /propuestas/:id/mockup` (con login) y
+  `GET /publico/propuesta/:token/mockup` (404 si es BORRADOR) devuelven el HTML con CSP sandbox. Se quita con
+  `DELETE /archivos/:id`
 - Propuesta pública: `GET /publico/propuesta/:token` (404 si es BORRADOR; `?vista=0` no la marca
   como vista) y `POST /publico/propuesta/:token/respuesta` `{ accion: ACEPTAR | RECHAZAR, nombre, comentario }`
   (409 si ya fue respondida, 410 si venció). WordPress avisa por email (`HIPPO_CRM_EMAIL_AVISOS` en
@@ -209,9 +213,10 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
 - Tareas del equipo: tablero por estado, responsables, prioridad, fecha límite, vínculo a proyectos
 - Dashboard "Hoy": por cobrar, cobrado y recurrentes del mes, deadlines, renovaciones,
   acciones pendientes y datos incompletos
-
 - Conector de Claude: desde los proyectos de Claude se buscan clientes, se leen plantillas y propuestas
   anteriores y se crean o editan borradores de propuestas en el CRM
+- Mockup de referencia en HTML por propuesta: botón "Ver mockup de referencia" junto a "Empezar a leer",
+  visor con aviso de que no es el sitio final y vista escritorio / celular
 
 ### Pendiente
 - Notas y timeline por cliente

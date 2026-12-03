@@ -25,6 +25,8 @@ interface PropuestaInteractivaProps {
   respuestaModal?: ReactNode
   // Extras de la cabecera (vista previa del CRM: volver, aviso de borrador)
   cabecera?: ReactNode
+  // Link al visor del mockup de referencia (si la propuesta tiene uno)
+  mockupHref?: string | null
 }
 
 const numero = (n: number) => String(n).padStart(DIGITOS_SECCION, '0')
@@ -32,6 +34,13 @@ const numero = (n: number) => String(n).padStart(DIGITOS_SECCION, '0')
 const Flecha = ({ abajo = false }: { abajo?: boolean }) => (
   <svg className={`h-4 w-4 ${abajo ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14m-6-6 6 6-6 6" />
+  </svg>
+)
+
+const IconoPantalla = () => (
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+    <rect x="3" y="4" width="18" height="13" rx="2" strokeWidth={1.8} />
+    <path strokeLinecap="round" strokeWidth={1.8} d="M8 21h8m-4-4v4" />
   </svg>
 )
 
@@ -110,7 +119,7 @@ const Item = ({ item, propuesta, idioma }: { item: PropuestaPublica['items'][num
 }
 
 // Versión en pantalla de la propuesta (link público y vista previa). Al imprimir se usa PropuestaDocumento.
-export const PropuestaInteractiva = ({ propuesta, respuesta, respuestaModal, cabecera }: PropuestaInteractivaProps) => {
+export const PropuestaInteractiva = ({ propuesta, respuesta, respuestaModal, cabecera, mockupHref }: PropuestaInteractivaProps) => {
   const idioma: Idioma = propuesta.idioma
   const t = TEXTOS_PROPUESTA[idioma]
   const fecha = parseFecha(propuesta.fecha)
@@ -177,15 +186,28 @@ export const PropuestaInteractiva = ({ propuesta, respuesta, respuestaModal, cab
 
             {/* En mobile el sticker va al lado del botón, más chico */}
             <div className="mt-10 flex items-center justify-between gap-3">
-              <a
-                href={`#${entradas[0].id}`}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-dark-text px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-dark-text/85"
-              >
-                {t.empezar}
-                <Flecha abajo />
-              </a>
-              <StickerEmpezamos idioma={idioma} className="-my-10 origin-right scale-[0.7] lg:hidden" />
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={`#${entradas[0].id}`}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-dark-text px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-dark-text/85"
+                >
+                  {t.empezar}
+                  <Flecha abajo />
+                </a>
+                {mockupHref && (
+                  <a
+                    href={mockupHref}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-dark-text ring-1 ring-slate-300 transition hover:ring-dark-text"
+                  >
+                    <IconoPantalla />
+                    {t.verMockup}
+                  </a>
+                )}
+              </div>
+              {/* Con el botón del mockup no entra al lado en mobile */}
+              {!mockupHref && <StickerEmpezamos idioma={idioma} className="-my-10 origin-right scale-[0.7] lg:hidden" />}
             </div>
+            {mockupHref && <p className="mt-3 text-xs text-dark-text/50">{t.mockupAviso}</p>}
           </div>
           <div className="hidden lg:block">
             <StickerEmpezamos idioma={idioma} className="mb-4" />

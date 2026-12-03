@@ -111,3 +111,17 @@ export const wpOauth = async (path: '/mcp/token' | '/mcp/registro', cuerpo: stri
     return { status: null, datos: null }
   }
 }
+
+// Mockup de una propuesta: WordPress devuelve el HTML tal cual (no JSON). null si no hay o falla.
+export const wpHtml = async (path: string, token?: string): Promise<string | null> => {
+  try {
+    const res = await fetch(`${process.env.WP_API_URL}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      cache: 'no-store',
+    })
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) return null
+    return await res.text()
+  } catch {
+    return null
+  }
+}

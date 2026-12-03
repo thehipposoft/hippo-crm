@@ -15,17 +15,24 @@ interface MockupPropuestaProps {
   mockup: MockupRow | null
 }
 
+// Se manda comprimido (.html.gz): el firewall del hosting corta con 403 (y sin CORS) los formularios
+// que traen HTML con <script>, y comprimido no lo puede leer. WordPress lo descomprime y lo valida.
+const comprimir = async (archivo: File): Promise<Blob> => {
+  const flujo = archivo.stream().pipeThrough(new CompressionStream('gzip'))
+  return new Blob([await new Response(flujo).arrayBuffer()], { type: 'application/gzip' })
+}
+
 // Subida "simple" (fetch con FormData, sin headers propios): así no hay preflight OPTIONS (ver ArchivosProyecto)
 const subir = async (url: string, archivo: File): Promise<string | null> => {
   const datos = new FormData()
-  datos.append('archivo', archivo)
+  datos.append('archivo', await comprimir(archivo), `${archivo.name}.gz`)
   try {
     const respuesta = await fetch(url, { method: 'POST', body: datos })
     if (respuesta.ok) return null
     const cuerpo = (await respuesta.json().catch(() => null)) as { error?: string } | null
     return cuerpo?.error ?? 'No se pudo subir el mockup.'
   } catch {
-    return 'No se pudo conectar con WordPress para subir el mockup. Intentá de nuevo.'
+    return 'No se pudo conectar con WordPress para subir el mockup (puede que el firewall del hosting lo haya bloqueado). Intentá de nuevo.'
   }
 }
 

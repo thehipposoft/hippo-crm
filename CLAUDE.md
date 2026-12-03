@@ -98,8 +98,8 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
   y `POST /portal/archivos/:id/ticket` (sesión del portal) → `{ url }` de descarga temporal. Solo archivos
   PROPUESTA de un proyecto de ese cliente (si no, 404). En Next: `/estado/[token]/propuesta/[archivoId]` y
   `/portal/cuenta/propuesta/[archivoId]` piden el ticket y redirigen (plugin 1.6.0+).
-- Mockup de una propuesta (plugin 1.8.0+): `POST /propuestas/:id/mockup/ticket` (subida a `/subir/:ticket`, solo
-  .html, 5 MB, reemplaza al anterior), `GET /propuestas/:id/mockup` (con login) y
+- Mockup de una propuesta (plugin 1.8.0+): `POST /propuestas/:id/mockup/ticket` (subida a `/subir/:ticket`, .html o
+  .html.gz, 5 MB, reemplaza al anterior), `GET /propuestas/:id/mockup` (con login) y
   `GET /publico/propuesta/:token/mockup` (404 si es BORRADOR) devuelven el HTML con CSP sandbox. Se quita con
   `DELETE /archivos/:id`
 - Propuesta pública: `GET /publico/propuesta/:token` (404 si es BORRADOR; `?vista=0` no la marca

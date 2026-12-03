@@ -208,7 +208,8 @@ En local se trabaja contra los datos reales de producción: cuidado al crear, ed
 - Al imprimir, la portada de la propuesta ocupa la primera página y la inversión arranca en página nueva
 - **Mockup de referencia** (solo PROPUESTA, plugin 1.8.0+): un .html por propuesta (máx. 5 MB; subir otro lo
   reemplaza), se carga en la ficha (`MockupPropuesta`, misma subida directa con ticket que los archivos de
-  proyectos). El cliente lo abre con "Ver mockup de referencia" al lado de "Empezar a leer" → visor
+  proyectos, pero comprimido en .html.gz: el firewall del hosting corta con 403 sin CORS los formularios con
+  `<script>`). El cliente lo abre con "Ver mockup de referencia" al lado de "Empezar a leer" → visor
   `/propuesta/[token]/mockup` (vista previa: `/documentos/propuesta/[id]/mockup`) con barra fija que aclara que
   es una referencia y modo escritorio / celular (`VisorMockup`). El HTML lo sirve `…/mockup/contenido` con CSP
   `sandbox` sin `allow-same-origin` (`lib/documentos/mockup.ts`): nunca servirlo sin esa cabecera
@@ -278,3 +279,13 @@ Los colores de cada estado están en `components/proyectos/StatusBadge.tsx`:
 - El proxy (`proxy.ts`, raíz) redirige a `/login` si falta la cookie `hippo_token`, y a `/proyectos` si hay cookie y se intenta entrar a `/login`.
   Desde `/oauth/` agrega `?volver=` y después del login se vuelve ahí (solo rutas internas: `rutaDeVueltaSegura`)
 - Nombres de cookies: siempre desde `lib/cookies.ts`; el token en server, con `getToken()`
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

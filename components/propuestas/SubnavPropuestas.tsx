@@ -4,6 +4,7 @@ const PESTANAS = [
   { href: '/propuestas', label: 'Propuestas y cotizaciones' },
   { href: '/propuestas/plantillas', label: 'Plantillas' },
   { href: '/propuestas/cuentas', label: 'Cuentas bancarias' },
+  { href: '/propuestas/conector', label: 'Conector de Claude' },
 ] as const
 
 type Pestana = (typeof PESTANAS)[number]['href']

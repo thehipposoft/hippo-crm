@@ -77,7 +77,7 @@ export const wpLogin = async (username: string, password: string): Promise<Respu
 // para poder mostrar el motivo (credenciales, link vencido, etc.)
 export const wpPublico = async <T>(
   path: string,
-  init: { method?: 'GET' | 'POST'; body?: unknown; token?: string } = {}
+  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; token?: string } = {}
 ): Promise<{ status: number | null; datos: T | null }> => {
   try {
     const res = await fetch(`${process.env.WP_API_URL}${path}`, {
@@ -90,6 +90,23 @@ export const wpPublico = async <T>(
       cache: 'no-store',
     })
     return { status: res.status, datos: (await res.json().catch(() => null)) as T | null }
+  } catch {
+    return { status: null, datos: null }
+  }
+}
+
+// Conector de Claude: reenvía el registro y el token de OAuth a WordPress (Claude espera ≤10 s).
+// cuerpo string = form-urlencoded; objeto = JSON.
+export const wpOauth = async (path: '/mcp/token' | '/mcp/registro', cuerpo: string | object): Promise<{ status: number | null; datos: unknown }> => {
+  try {
+    const res = await fetch(`${process.env.WP_API_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': typeof cuerpo === 'string' ? 'application/x-www-form-urlencoded' : 'application/json' },
+      body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    })
+    return { status: res.status, datos: await res.json().catch(() => null) }
   } catch {
     return { status: null, datos: null }
   }

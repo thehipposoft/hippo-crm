@@ -59,6 +59,11 @@ Estructura, comandos y convenciones detalladas: ver `AGENTS.md`.
   `hippo_token`, junto con `hippo_user_name` (display name del usuario)
 - Logout vía `POST /api/logout` — borra las cookies y redirige a /login
 - El proxy (`proxy.ts`) redirige a /login si falta la cookie; con sesión, /login → /proyectos
+  (o a `?volver=`, solo desde la autorización del conector de Claude)
+- **Conector de Claude** (`/api/mcp`, plugin 1.7.0+): Claude se conecta con OAuth (registro dinámico,
+  PKCE) y el login del CRM en `/oauth/autorizar`. Sus tokens (`hippo_mcp_conexion`) solo leen clientes,
+  plantillas, cuentas y propuestas, y crean o editan BORRADORES; nunca envían nada al cliente.
+  Se revocan desde Propuestas → Conector de Claude
 - **Portal de clientes** (`/portal`): auth aparte, sin usuarios de WordPress. Cada persona del
   cliente es un post `hippo_acceso` (contraseña con `wp_hash_password`). Se invita desde la ficha
   del cliente: llega un email para crear la contraseña (link de 7 días; restablecer: 1 hora).
@@ -204,6 +209,9 @@ Tipos en `lib/types.ts`. WordPress los guarda como custom post types.
 - Tareas del equipo: tablero por estado, responsables, prioridad, fecha límite, vínculo a proyectos
 - Dashboard "Hoy": por cobrar, cobrado y recurrentes del mes, deadlines, renovaciones,
   acciones pendientes y datos incompletos
+
+- Conector de Claude: desde los proyectos de Claude se buscan clientes, se leen plantillas y propuestas
+  anteriores y se crean o editan borradores de propuestas en el CRM
 
 ### Pendiente
 - Notas y timeline por cliente

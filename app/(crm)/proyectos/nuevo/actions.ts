@@ -41,5 +41,11 @@ export async function crearProyecto(_estado: EstadoFormulario, formData: FormDat
   }
 
   revalidatePath('/proyectos')
+  // Creado desde la ficha de un cliente: vuelve a esa ficha (con el proyecto nuevo en la lista)
+  const cliente = formData.get('volver_a_cliente')
+  if (typeof cliente === 'string' && PATRON_ID.test(cliente)) {
+    revalidatePath(`/clientes/${cliente}`)
+    redirect(`/clientes/${cliente}`)
+  }
   redirect('/proyectos')
 }

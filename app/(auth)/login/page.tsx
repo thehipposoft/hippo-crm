@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { rutaDeVueltaSegura } from '@/lib/mcp/oauth'
 
 // Logo del manual de marca (proporción 1350 × 338)
 const LOGO_ANCHO = 160
@@ -42,7 +43,9 @@ export default function LoginPage() {
       return
     }
 
-    router.push('/proyectos')
+    // Si se llegó desde la autorización del conector de Claude, se vuelve ahí
+    const volver = rutaDeVueltaSegura(new URLSearchParams(window.location.search).get('volver'))
+    router.push(volver ?? '/proyectos')
     router.refresh()
   }
 

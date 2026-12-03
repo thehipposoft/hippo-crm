@@ -28,9 +28,11 @@ interface ProyectoFormProps {
   monedaInicial?: Moneda
   // Alta desde una propuesta aceptada: al guardar, la propuesta queda vinculada al proyecto
   desdePropuesta?: number
+  // Alta desde la ficha de un cliente: al guardar vuelve a esa ficha
+  volverACliente?: number
 }
 
-export const ProyectoForm = ({ accion, textoBoton, clientes, proyecto, monedaInicial, desdePropuesta }: ProyectoFormProps) => {
+export const ProyectoForm = ({ accion, textoBoton, clientes, proyecto, monedaInicial, desdePropuesta, volverACliente }: ProyectoFormProps) => {
   const [tipoProyecto, setTipoProyecto] = useState<TipoProyecto>(proyecto?.tipoProyecto ?? 'ON_OFF')
   const [porUnidad, setPorUnidad] = useState(Boolean(proyecto?.unidad))
   const [unidad, setUnidad] = useState(proyecto?.unidad ?? UNIDAD_POR_DEFECTO)
@@ -39,6 +41,7 @@ export const ProyectoForm = ({ accion, textoBoton, clientes, proyecto, monedaIni
   return (
     <Formulario accion={accion} textoBoton={textoBoton}>
       {desdePropuesta && <input type="hidden" name="desde_propuesta" value={desdePropuesta} />}
+      {volverACliente && <input type="hidden" name="volver_a_cliente" value={volverACliente} />}
       <Campo nombre="nombre" label="Nombre *">
         <Input name="nombre" type="text" required defaultValue={proyecto?.nombre} placeholder="Nombre del proyecto" />
       </Campo>

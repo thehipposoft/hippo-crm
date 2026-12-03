@@ -26,18 +26,25 @@ const desdePropuesta = async (
   }
 }
 
-export default async function NuevoProyectoPage({ searchParams }: { searchParams: Promise<{ desde?: string }> }) {
-  const { desde } = await searchParams
+// ?cliente=<id>: desde la ficha del cliente (lo deja elegido y al guardar vuelve a la ficha)
+export default async function NuevoProyectoPage({ searchParams }: { searchParams: Promise<{ desde?: string; cliente?: string }> }) {
+  const { desde, cliente: clienteParam } = await searchParams
   const [clientes, inicial] = await Promise.all([wpGet<ClienteRow[]>('/clientes'), desdePropuesta(desde)])
+  const cliente = clientes.find((c) => String(c.id) === clienteParam)
 
   return (
-    <PaginaFormulario titulo="Nuevo proyecto" volverHref="/proyectos" volverLabel="Volver a proyectos">
+    <PaginaFormulario
+      titulo={cliente ? `Nuevo proyecto para ${cliente.nombre}` : 'Nuevo proyecto'}
+      volverHref={cliente ? `/clientes/${cliente.id}` : '/proyectos'}
+      volverLabel={cliente ? `Volver a ${cliente.nombre}` : 'Volver a proyectos'}
+    >
       <ProyectoForm
         accion={crearProyecto}
         textoBoton="Guardar proyecto"
         clientes={clientes}
-        proyecto={inicial?.proyecto}
+        proyecto={cliente ? { ...inicial?.proyecto, clienteId: cliente.id } : inicial?.proyecto}
         desdePropuesta={inicial?.id}
+        volverACliente={cliente?.id}
       />
     </PaginaFormulario>
   )

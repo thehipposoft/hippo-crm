@@ -23,7 +23,8 @@ app/
       [id]/page.tsx           → ficha
       [id]/editar/page.tsx    → edición (+ actions.ts)
     propuestas/               → propuestas y cotizaciones: listado, nueva, [id] (ficha), [id]/editar,
-                                plantillas/ y cuentas/ (cuentas bancarias), actions.ts en cada una
+                                plantillas/, cuentas/ (cuentas bancarias) y conector/ (conector de Claude),
+                                actions.ts en cada una
     graficos/                 → tablero financiero
     loading.tsx               → esqueleto mientras carga WordPress
     error.tsx                 → error con botón de reintentar
@@ -38,6 +39,10 @@ app/
                                 login, olvide/, activar/ y restablecer/ (crear contraseña), salir/ (route),
                                 cuenta/ (panel), cuenta/estado/ (PDF) y cuenta/recibo/[pagoId]/
   api/login, api/logout       → route handlers de sesión
+  api/mcp/                    → servidor MCP del conector de Claude (ver "Conector de Claude")
+  api/oauth/registro, token   → OAuth del conector (los resuelve WordPress)
+  oauth/autorizar/            → pantalla "Permitir acceso" del conector (con login del CRM, sin sidebar)
+  .well-known/                → metadatos OAuth del conector (públicos)
 proxy.ts                      → protección de rutas (ex middleware.ts, convención de Next 16)
 
 components/
@@ -76,6 +81,7 @@ lib/
   propuestas.ts               → totales, número, estado visible (vencida), plantillas base, cuentas sugeridas
   propuestasServer.ts         → datos del form de propuestas (solo server)
   portal/                     → portal de clientes: próximos pagos, propuestas, textos es/en, sesión (solo server)
+  mcp/                        → conector de Claude: metadatos OAuth, herramientas y servidor JSON-RPC
   markdown.ts                 → formato simple de las secciones (negrita, listas, subtítulos, tablas)
   costos.ts                   → pagos de costos: períodos, estado (pagado/parcial/pendiente), sugerencia, por pagar
   pagosCosto.ts               → opciones del selector de período del form de pago de un costo
@@ -104,6 +110,8 @@ En `.env.local` (no se commitea):
 ```
 WP_API_URL=https://wp.thehipposoft.com/wp-json/hippo/v1
 ```
+En producción (Netlify), además: `CRM_URL=https://crm.thehipposoft.com` (URL pública del conector de Claude;
+sin ella se usa el origen del request).
 En local se trabaja contra los datos reales de producción: cuidado al crear, editar o borrar.
 
 ## Reglas para tareas autónomas
@@ -199,6 +207,26 @@ En local se trabaja contra los datos reales de producción: cuidado al crear, ed
   `?vista=0` para no marcarla como vista
 - Al imprimir, la portada de la propuesta ocupa la primera página y la inversión arranca en página nueva
 
+## Conector de Claude
+- Claude (proyectos, chats, Claude Code) se conecta como conector personalizado a `CRM_URL/api/mcp` para
+  armar propuestas. Plugin 1.7.0+ (`includes/mcp.php`)
+- OAuth 2.1 con registro dinámico y PKCE S256: `/.well-known/oauth-protected-resource[/api/mcp]` y
+  `/.well-known/oauth-authorization-server` (`lib/mcp/oauth.ts`), `/api/oauth/registro` y `/api/oauth/token`
+  (reenvían a WordPress con `wpOauth`), `/oauth/autorizar` (consentimiento con el login del CRM; si no hay
+  sesión, el proxy manda a `/login?volver=…` y el login vuelve ahí)
+- WordPress guarda clientes registrados, códigos (5 min, un uso) y conexiones (`hippo_mcp_conexion`): access
+  1 h, refresh 90 días que rota; reusar un refresh viejo corta la conexión. Solo destinos de Claude
+  (claude.ai / claude.com y loopback de Claude Code)
+- El token del conector solo sirve en las rutas de `HIPPO_CRM_MCP_RUTAS` (leer clientes, plantillas, cuentas y
+  propuestas; crear y editar propuestas). Crear siempre deja BORRADOR y editar solo toca borradores, sin
+  cambiar el estado: enviar al cliente se hace siempre desde el CRM
+- `/api/mcp`: JSON-RPC sin estado ni streaming (`lib/mcp/servidor.ts`): initialize, ping, tools/list,
+  tools/call. Sin token o con token rechazado → 401 con `WWW-Authenticate` (Claude renueva o reconecta)
+- Herramientas en `lib/mcp/herramientas.ts` (Zod → JSON Schema): buscar_clientes, ver_opciones_propuesta,
+  ver_plantilla, listar_propuestas, ver_propuesta, crear_borrador_propuesta, editar_borrador_propuesta.
+  Nunca devuelven el token del link público (`tokenPublico`, `token`)
+- `/propuestas/conector`: URL para copiar, pasos y conexiones activas con "Desconectar"
+
 ## Archivos de proyectos
 - Nunca pasan por Next ni por Netlify: la server action pide un ticket a WordPress y el navegador
   sube (`ArchivosProyecto`: zona de arrastrar y soltar, varios archivos, uno por uno con su ticket)
@@ -232,6 +260,7 @@ Los colores de cada estado están en `components/proyectos/StatusBadge.tsx`:
 
 ## Convenciones de la API de WordPress
 - Todo acceso al backend pasa por `lib/wp.ts` — nunca hacer `fetch` directo a `WP_API_URL`
+  (`wpPublico` acepta GET, POST, PUT y DELETE)
 - El contrato de endpoints (paths, shapes de request/response) lo define WordPress — no inventar campos ni rutas nuevas sin confirmarlo primero
 - Respuestas en camelCase, payloads de escritura en snake_case
 - En los PUT, mandar `null` borra el campo en WordPress
@@ -239,6 +268,7 @@ Los colores de cada estado están en `components/proyectos/StatusBadge.tsx`:
 
 ## Convenciones de autenticación
 - Login: `app/api/login/route.ts` — pega a `${WP_API_URL}/login` con usuario + Application Password, guarda `hippo_token` y `hippo_user_name` en cookies httpOnly (7 días)
-- Logout: `app/api/logout/route.ts` — borra ambas cookies y redirige a `/login`
-- El proxy (`proxy.ts`, raíz) redirige a `/login` si falta la cookie `hippo_token`, y a `/proyectos` si hay cookie y se intenta entrar a `/login`
+- Logout: `app/api/logout/route.ts` — borra ambas cookies y redirige a `/login` (acepta `volver` en el form)
+- El proxy (`proxy.ts`, raíz) redirige a `/login` si falta la cookie `hippo_token`, y a `/proyectos` si hay cookie y se intenta entrar a `/login`.
+  Desde `/oauth/` agrega `?volver=` y después del login se vuelve ahí (solo rutas internas: `rutaDeVueltaSegura`)
 - Nombres de cookies: siempre desde `lib/cookies.ts`; el token en server, con `getToken()`

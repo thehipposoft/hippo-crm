@@ -43,7 +43,7 @@ export const BotonEliminar = ({ accion, titulo, mensaje, texto = 'Eliminar', com
         abierto={abierto}
         titulo={titulo}
         mensaje={mensaje}
-        textoConfirmar="Eliminar"
+        textoConfirmar={texto}
         pending={pending}
         error={error}
         onConfirmar={confirmar}

@@ -10,6 +10,8 @@ import type { AccesoRow, ClienteRow, PagoRow, ProyectoRow } from '@/lib/types'
 import { wpGet, wpGetONotFound, wpGetOpcional } from '@/lib/wp'
 import { AccesosPortal } from '@/components/clientes/AccesosPortal'
 
+const CLASES_BOTON_PRINCIPAL =
+  'rounded-lg bg-dark-text px-4 py-2 text-sm font-medium text-white transition hover:bg-dark-text/85'
 const CLASES_BOTON_SECUNDARIO =
   'rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-dark-text transition-colors hover:bg-brand-blue/10'
 
@@ -42,6 +44,9 @@ export default async function ClienteDetallePage({ params }: { params: Promise<{
           </Link>
           <Link href={`/clientes/${cliente.id}/editar`} className={CLASES_BOTON_SECUNDARIO}>
             Editar
+          </Link>
+          <Link href={`/proyectos/nuevo?cliente=${cliente.id}`} className={CLASES_BOTON_PRINCIPAL}>
+            + Nuevo proyecto
           </Link>
         </div>
       </div>
@@ -139,7 +144,12 @@ export default async function ClienteDetallePage({ params }: { params: Promise<{
       <AccesosPortal clienteId={cliente.id} accesos={accesos} emailSugerido={cliente.emailContacto} nombreSugerido={cliente.contacto} />
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold text-dark-text">Proyectos</h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-dark-text">Proyectos</h2>
+          <Link href={`/proyectos/nuevo?cliente=${cliente.id}`} className="text-xs font-medium text-dark-text/60 transition-colors hover:text-dark-text">
+            + Nuevo proyecto
+          </Link>
+        </div>
         <ProyectosTable proyectos={proyectos} pagos={pagos} mostrarCliente={false} />
       </section>
     </div>

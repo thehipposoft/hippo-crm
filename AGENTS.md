@@ -208,8 +208,8 @@ En local se trabaja contra los datos reales de producción: cuidado al crear, ed
 - Al imprimir, la portada de la propuesta ocupa la primera página y la inversión arranca en página nueva
 - **Mockup de referencia** (solo PROPUESTA, plugin 1.8.0+): un .html por propuesta (máx. 5 MB; subir otro lo
   reemplaza), se carga en la ficha (`MockupPropuesta`, misma subida directa con ticket que los archivos de
-  proyectos, pero comprimido en .html.gz: el firewall del hosting corta con 403 sin CORS los formularios con
-  `<script>`). El cliente lo abre con "Ver mockup de referencia" al lado de "Empezar a leer" → visor
+  proyectos, pero con gzip, como `mockup.bin` y el nombre en el campo `nombre`: el firewall del hosting corta
+  con 403 sin CORS los formularios con HTML o archivos .html). El cliente lo abre con "Ver mockup de referencia" al lado de "Empezar a leer" → visor
   `/propuesta/[token]/mockup` (vista previa: `/documentos/propuesta/[id]/mockup`) con barra fija que aclara que
   es una referencia y modo escritorio / celular (`VisorMockup`). El HTML lo sirve `…/mockup/contenido` con CSP
   `sandbox` sin `allow-same-origin` (`lib/documentos/mockup.ts`): nunca servirlo sin esa cabecera

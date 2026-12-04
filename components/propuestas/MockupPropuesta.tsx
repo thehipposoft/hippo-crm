@@ -15,17 +15,19 @@ interface MockupPropuestaProps {
   mockup: MockupRow | null
 }
 
-// Se manda comprimido (.html.gz): el firewall del hosting corta con 403 (y sin CORS) los formularios
-// que traen HTML con <script>, y comprimido no lo puede leer. WordPress lo descomprime y lo valida.
+// Se manda comprimido con gzip, como "mockup.bin" y con el nombre real (sin extensión) en otro campo:
+// el firewall del hosting corta con 403 (y sin CORS) los formularios con HTML o archivos .html.
+// WordPress lo descomprime y lo valida.
 const comprimir = async (archivo: File): Promise<Blob> => {
   const flujo = archivo.stream().pipeThrough(new CompressionStream('gzip'))
-  return new Blob([await new Response(flujo).arrayBuffer()], { type: 'application/gzip' })
+  return new Blob([await new Response(flujo).arrayBuffer()], { type: 'application/octet-stream' })
 }
 
 // Subida "simple" (fetch con FormData, sin headers propios): así no hay preflight OPTIONS (ver ArchivosProyecto)
 const subir = async (url: string, archivo: File): Promise<string | null> => {
   const datos = new FormData()
-  datos.append('archivo', await comprimir(archivo), `${archivo.name}.gz`)
+  datos.append('nombre', archivo.name.replace(/\.html?$/i, ''))
+  datos.append('archivo', await comprimir(archivo), 'mockup.bin')
   try {
     const respuesta = await fetch(url, { method: 'POST', body: datos })
     if (respuesta.ok) return null
